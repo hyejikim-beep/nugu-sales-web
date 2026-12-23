@@ -12,10 +12,14 @@ const keep={get(){try{return localStorage.getItem('nuguPw')||''}catch{return ''}
 const get=async f=>{const r=await fetch(RAW+f+'?t='+Math.floor(Date.now()/6e4),{cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw 0;return r.text()};
 async function open(o,pw){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u(o.s),iterations:o.i},k,{name:'AES-GCM',length:256},false,['decrypt']),b=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(o.v)},key,u(o.d));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
 let box=null;const ask=m=>{$('lkS').textContent='비밀번호를 넣어 주세요.';$('lkF').hidden=false;$('lkM').textContent=m||''};
+// 오늘 실시간의 가장 새 숫자. 버튼은 바로 받는 길로, 1분마다 확인은 가벼운 길로 읽는다
+let pwd='',lvT='',lvO=null;async function fresh(now){let t=null;if(now)try{const r=await fetch(`https://api.github.com/repos/${own}/${repo}/contents/live.json?ref=live`,{cache:'no-store',headers:{accept:'application/vnd.github.raw+json'}});if(r.ok)t=await r.text()}catch{}
+  if(!t)try{const r=await fetch(`https://raw.githubusercontent.com/${own}/${repo}/live/live.json?t=${Math.floor(Date.now()/6e4)}`,{cache:'no-store'});if(r.ok)t=await r.text()}catch{}
+  if(t&&t!==lvT){try{const o=(await open(JSON.parse(t),pwd)).live;lvT=t;if(!lvO||o.ms>lvO.ms)lvO=o}catch{}}return lvO}
 async function go(pw){$('lkF').hidden=true;$('lkM').textContent='';$('lkS').textContent='여는 중입니다.';let P;try{P=await open(box,pw)}catch{keep.set('');return ask('비밀번호가 맞지 않습니다.')}
   if(!P.app){$('lkS').textContent='PC 프로그램을 새 버전으로 바꾸고 다시 올려 주세요.';return}
-  if($('lkR').checked)keep.set(pw);const s=document.createElement('style');s.textContent=P.app.css;document.head.append(s);
-  document.body.innerHTML=P.app.html;window.nuguWeb={st:P.st,live:P.live,at:P.at};const j=document.createElement('script');j.textContent=P.app.js;document.body.append(j);
+  pwd=pw;if($('lkR').checked)keep.set(pw);const s=document.createElement('style');s.textContent=P.app.css;document.head.append(s);
+  document.body.innerHTML=P.app.html;window.nuguWeb={st:P.st,live:P.live,at:P.at,fresh};const j=document.createElement('script');j.textContent=P.app.js;document.body.append(j);
   const x=document.createElement('script');x.src='xlsx.min.js';document.body.append(x);watch(P.at)}
 // 새 숫자가 올라왔는지는 작은 파일로만 확인한다
 function watch(at){const b=document.createElement('button');b.id='nw';b.type='button';b.hidden=true;b.textContent='새 숫자가 올라왔습니다. 눌러서 보기';b.onclick=()=>location.reload();document.body.append(b);const c=async()=>{if(document.hidden)return;try{const v=await get('ver.json');if(v&&JSON.parse(v).at>at)b.hidden=false}catch{}};setInterval(c,3e5);document.addEventListener('visibilitychange',c)}
