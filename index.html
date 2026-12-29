@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><title>nugu 매출</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500&display=swap">
 <style>:root{color-scheme:light dark}body{margin:0;background:light-dark(#faf9f6,#1e1d1b);color:light-dark(#1f1e1b,#f0eee8);font:14px/1.55 "Noto Sans KR",system-ui,sans-serif}
-#lk{max-width:380px;margin:12vh auto 0;padding:0 18px;display:grid;gap:12px}#lk h1{font:400 26px/1.3 "Noto Serif KR",serif;margin:0}#lk p{margin:0}#lk input[type=password]{font:16px sans-serif;padding:10px 12px;border:1px solid #b9b3a6;border-radius:10px;width:100%;box-sizing:border-box;background:light-dark(#fff,#282724);color:inherit}#lk button{font:700 15px sans-serif;padding:12px;border:0;border-radius:10px;background:#b3263a;color:#fff;cursor:pointer}#lk label{display:flex;gap:8px;align-items:center}#lkM{color:light-dark(#b3263a,#ea6f80)}
+#lk{max-width:380px;margin:12vh auto 0;padding:0 18px;display:grid;gap:12px}#lk h1{font:400 26px/1.3 "Noto Serif KR",serif;margin:0}#lk p{margin:0}#lkP{font:16px sans-serif;padding:10px 12px;border:1px solid #b9b3a6;border-radius:10px;width:100%;box-sizing:border-box;background:light-dark(#fff,#282724);color:inherit}#lk button{font:700 15px sans-serif;padding:12px;border:0;border-radius:10px;background:#b3263a;color:#fff;cursor:pointer}#lk label{display:flex;gap:8px;align-items:center}#lkM{color:light-dark(#b3263a,#ea6f80)}
 #nw{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;font:700 14px sans-serif;padding:12px 18px;border:0;border-radius:999px;background:#b3263a;color:#fff;box-shadow:0 4px 14px #0005;cursor:pointer}[hidden]{display:none!important}</style></head>
-<body><form id="lk"><h1>오늘의 nugu 매출</h1><p id="lkS" role="status">불러오는 중입니다.</p><div id="lkF" hidden style="display:grid;gap:12px"><input id="lkP" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호"><label><input type="checkbox" id="lkR" checked> 이 기기에서 기억하기</label><button>열기</button></div><p id="lkM" role="alert"></p></form>
+<body><form id="lk"><h1>오늘의 nugu 매출</h1><p id="lkS" role="status">불러오는 중입니다.</p><div id="lkF" hidden style="display:grid;gap:12px"><input id="lkP" type="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호"><label><input type="checkbox" id="lkV"> 비밀번호 보이기</label><label><input type="checkbox" id="lkR" checked> 이 기기에서 기억하기</label><button>열기</button></div><p id="lkM" role="alert"></p></form>
 <script>
 {
 const $=i=>document.getElementById(i),own=location.hostname.split('.')[0],repo=location.pathname.split('/')[1]||location.hostname,RAW=`https://raw.githubusercontent.com/${own}/${repo}/data/`;
@@ -16,14 +16,16 @@ let box=null;const ask=m=>{$('lkS').textContent='비밀번호를 넣어 주세�
 let pwd='',lvT='',lvO=null;async function fresh(now){let t=null;if(now)try{const r=await fetch(`https://api.github.com/repos/${own}/${repo}/contents/live.json?ref=live`,{cache:'no-store',headers:{accept:'application/vnd.github.raw+json'}});if(r.ok)t=await r.text()}catch{}
   if(!t)try{const r=await fetch(`https://raw.githubusercontent.com/${own}/${repo}/live/live.json?t=${Math.floor(Date.now()/6e4)}`,{cache:'no-store'});if(r.ok)t=await r.text()}catch{}
   if(t&&t!==lvT){try{const o=(await open(JSON.parse(t),pwd)).live;lvT=t;if(!lvO||o.ms>lvO.ms)lvO=o}catch{}}return lvO}
-async function go(pw){$('lkF').hidden=true;$('lkM').textContent='';$('lkS').textContent='여는 중입니다.';let P;try{P=await open(box,pw)}catch{keep.set('');return ask('비밀번호가 맞지 않습니다.')}
+const when=async()=>{try{const v=JSON.parse(await get('ver.json')).at;return new Date(v).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})}catch{return ''}};
+async function go(pw){$('lkF').hidden=true;$('lkM').textContent='';$('lkS').textContent='여는 중입니다.';let P;try{const t=await get('data.json');if(t)box=JSON.parse(t)}catch{}
+  try{P=await open(box,pw)}catch{keep.set('');const w=await when();return ask('비밀번호가 맞지 않습니다.'+(w?` 지금 자료는 ${w}에 올린 것이라 그때의 비밀번호로 열립니다. 비밀번호를 바꿨다면 PC에서 올린 뒤 5분쯤 지나 다시 해 주세요.`:''))}
   if(!P.app){$('lkS').textContent='PC 프로그램을 새 버전으로 바꾸고 다시 올려 주세요.';return}
   pwd=pw;if($('lkR').checked)keep.set(pw);const s=document.createElement('style');s.textContent=P.app.css;document.head.append(s);
   document.body.innerHTML=P.app.html;window.nuguWeb={st:P.st,live:P.live,at:P.at,fresh};const j=document.createElement('script');j.textContent=P.app.js;document.body.append(j);
   const x=document.createElement('script');x.src='xlsx.min.js';document.body.append(x);watch(P.at)}
 // 새 숫자가 올라왔는지는 작은 파일로만 확인한다
 function watch(at){const b=document.createElement('button');b.id='nw';b.type='button';b.hidden=true;b.textContent='새 숫자가 올라왔습니다. 눌러서 보기';b.onclick=()=>location.reload();document.body.append(b);const c=async()=>{if(document.hidden)return;try{const v=await get('ver.json');if(v&&JSON.parse(v).at>at)b.hidden=false}catch{}};setInterval(c,3e5);document.addEventListener('visibilitychange',c)}
-$('lk').onsubmit=e=>{e.preventDefault();const p=$('lkP').value.trim();if(p)go(p)};
+$('lkV').onchange=e=>{$('lkP').type=e.target.checked?'text':'password'};$('lk').onsubmit=e=>{e.preventDefault();const p=$('lkP').value.trim();if(p)go(p)};
 (async()=>{try{const t=await get('data.json');if(!t){$('lkS').textContent='아직 올라온 숫자가 없습니다. PC 프로그램에서 홈페이지에 올리기를 눌러 주세요.';return}box=JSON.parse(t);const p=keep.get();p?go(p):ask()}catch{$('lkS').textContent='불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'}})();
 }
 </script></body></html>
